@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {"name": "patients", "type": "file", "format": "csv",
+     "folder": "csv/patients/", "reader_options": {"header": "true"},
+     "keys": ["Id"],
+     "clean_rules": {
+       "casts": {"BIRTHDATE": "date", "HEALTHCARE_EXPENSES": "double"},
+       "tidy_text": ["GENDER", "CITY"],
+       "must_have": ["Id"],
+       "renames": {"Id": "patient_id", "BIRTHDATE": "birth_date"}
+     }},
+    {"name": "encounters", "type": "file", "format": "csv",
+     "folder": "csv/encounters/", "reader_options": {"header": "true"},
+     "keys": ["Id"],
+     "clean_rules": {
+       "casts": {"START": "timestamp", "TOTAL_CLAIM_COST": "double"},
+       "must_have": ["Id", "PATIENT"],
+       "renames": {"Id": "encounter_id", "PATIENT": "patient_id",
+                   "PROVIDER": "provider_id", "START": "start_ts",
+                   "TOTAL_CLAIM_COST": "claim_cost"}
+     }},
+    {"name": "fhir_bundles", "type": "file", "format": "json",
+     "folder": "json/fhir/", "reader_options": {"multiline": "true"},
+     "keys": ["resource_type", "resource_id"], "custom_step": "flatten_fhir"},
+    {"name": "providers", "type": "federated",
+     "foreign_table": "azsql_refs.dbo.providers",
+     "watermark_col": "modified_date", "keys": ["provider_id"],
+     "clean_rules": {"tidy_text": ["specialty", "city"], "must_have": ["provider_id"]}}
+  ]
+}
